@@ -3,6 +3,7 @@ import { URL } from 'url';
 
 import { ProcessorContext } from '../../models';
 import * as utils from '../../utils';
+import { transformToBufferOrString } from '../core/request';
 
 export async function awsAuthVariableReplacer(
   text: unknown,
@@ -34,7 +35,7 @@ export async function awsAuthVariableReplacer(
         path: `${url.pathname}${url.search}`,
         region: match.groups.region,
         service: match.groups.service,
-        body: Buffer.isBuffer(request.body) || utils.isString(request.body) ? request.body : undefined,
+        body: request.body ? await transformToBufferOrString(request.body, context) : undefined,
       };
       const result = await aws4.sign(requestOptions, credentials);
 

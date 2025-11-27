@@ -30,4 +30,21 @@ describe('awsAuthVariableReplacer', () => {
     } as models.ProcessorContext);
     expect(result).toEqual('foo');
   });
+  it('should sign content-length when a body is provided', async () => {
+    const request = {
+      url: 'https://localhost:5000',
+      method: 'POST',
+      headers: {},
+      protocol: 'HTTP',
+      body: [Buffer.from('body', 'utf-8'), ' '],
+    };
+    const result = await awsAuthVariableReplacer(
+      'AWS doe 12345678 token:token region:eu-central-1 service:cognito-idp',
+      'authorization',
+      {
+        request,
+      } as models.ProcessorContext
+    );
+    expect(result).toContain('content-length');
+  });
 });
